@@ -21,6 +21,8 @@ import (
 var foldedTypes = map[string]string{
 	ast.Now:              "TIMESTAMP",
 	ast.CurrentTimestamp: "TIMESTAMP",
+	ast.LocalTime:        "TIMESTAMP",
+	ast.LocalTimestamp:   "TIMESTAMP",
 	ast.UTCTimestamp:     "TIMESTAMP",
 	ast.Curdate:          "DATE",
 	ast.CurrentDate:      "DATE",

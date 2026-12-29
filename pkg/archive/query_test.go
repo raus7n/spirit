@@ -61,6 +61,16 @@ func TestFoldQueryReplacesTimeFunctions(t *testing.T) {
 
 // TestFoldQueryReplacesOnlyCalls checks that folding changes the call, not the
 // same text in a literal, and leaves calls that read a column.
+func TestFoldQueryReplacesLocalTime(t *testing.T) {
+	db := openTestDB(t)
+	for _, call := range []string{"LOCALTIME", "LOCALTIME()", "LOCALTIMESTAMP", "LOCALTIMESTAMP(3)"} {
+		folded, err := foldQuery(t.Context(), db, "SELECT * FROM t1 WHERE created_at < "+call)
+		require.NoError(t, err)
+		assert.NotContains(t, strings.ToUpper(folded), "LOCALTIME", call)
+		assert.Contains(t, folded, "TIMESTAMP(", call)
+	}
+}
+
 func TestFoldQueryReplacesOnlyCalls(t *testing.T) {
 	db := openTestDB(t)
 	folded, err := foldQuery(t.Context(), db, "SELECT * FROM t1 WHERE note = 'NOW()' AND UNIX_TIMESTAMP(created_at) < UNIX_TIMESTAMP() - 60")
